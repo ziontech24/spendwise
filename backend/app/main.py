@@ -7,7 +7,7 @@ from app.database.connection import get_db
 from app.routes.categories import router as categories_router
 from app.routes.income import router as income_router
 from app.routes.expense import router as expense_router
-
+from app.routes.budget import router as budget_router
 # Create the FastAPI application
 app = FastAPI(
     title="SpendWise API",
@@ -20,6 +20,7 @@ app.include_router(auth_router)
 app.include_router(categories_router)
 app.include_router(income_router)
 app.include_router(expense_router)
+app.include_router(budget_router)
 # Health check endpoint
 @app.get("/health")
 def health_check():
