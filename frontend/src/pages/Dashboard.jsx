@@ -12,8 +12,11 @@ import {
   ArrowDownRight,
   Sparkles,
   Menu,
+  LogOut,
 } from "lucide-react";
-import { NavLink } from "react-router-dom";
+import { NavLink,useNavigate  } from "react-router-dom";
+
+import { useAuth } from "../context/AuthContext";
 import "./Dashboard.css";
 
 // Temporary sample financial data
@@ -151,6 +154,14 @@ function SpendWiseMascot() {
 }
 
 function Sidebar() {
+  const navigate = useNavigate();
+  const { handleLogout } = useAuth();
+
+  function logout() {
+    handleLogout();
+    navigate("/login", { replace: true });
+  }
+
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -192,16 +203,25 @@ function Sidebar() {
 </nav>
 
       <div className="sidebar-bottom">
-        <a href="#settings" className="nav-item">
-          <Settings size={19} />
-          <span>Settings</span>
-        </a>
+  <a href="#settings" className="nav-item">
+    <Settings size={19} />
+    <span>Settings</span>
+  </a>
 
-        <div className="sidebar-note">
-          <Sparkles size={19} />
-          <p>Your journey to financial peace starts here.</p>
-        </div>
-      </div>
+  <button
+    type="button"
+    className="nav-item logout-button"
+    onClick={logout}
+  >
+    <LogOut size={19} />
+    <span>Logout</span>
+  </button>
+
+  <div className="sidebar-note">
+    <Sparkles size={19} />
+    <p>Your journey to financial peace starts here.</p>
+  </div>
+</div>
     </aside>
   );
 }
@@ -229,7 +249,10 @@ function SummaryCard({ item }) {
 
 function Dashboard() {
   const today = new Date();
-  const username = "Zion";
+
+  const { user, handleLogout } = useAuth();
+  console.log("Logged-in user:", user);
+  const username = user?.username || "User";
 
   return (
     <div className="dashboard-layout" id="dashboard">
@@ -251,7 +274,9 @@ function Dashboard() {
               <span className="notification-dot"></span>
             </button>
 
-            <div className="profile-avatar">S</div>
+            <div className="profile-avatar">
+  {user?.username?.trim()?.charAt(0).toUpperCase() || "U"}
+</div>
           </div>
         </header>
 
