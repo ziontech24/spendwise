@@ -9,6 +9,7 @@ import {
   Filter,
   CalendarDays,
   MoreHorizontal,
+  Trash2
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
@@ -19,12 +20,14 @@ import {
   getIncome,
   createIncome,
   updateIncome,
+  deleteIncome,
 } from "../services/income";
 
 import {
   getExpenses,
   createExpense,
   updateExpense,
+  deleteExpense,
 } from "../services/expenses";
 import {
   getCategories,
@@ -348,6 +351,33 @@ function handleEditTransaction(transaction) {
     top: 0,
     behavior: "smooth",
   });
+}
+async function handleDeleteTransaction(transaction) {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete this ${transaction.type} transaction?`
+  );
+
+  // Stop if the user cancels
+  if (!confirmed) return;
+
+  try {
+    // Delete the record from the backend
+    if (transaction.type === "income") {
+      await deleteIncome(transaction.backendId);
+    } else {
+      await deleteExpense(transaction.backendId);
+    }
+
+    // Remove the deleted transaction from the frontend
+    setTransactions((previousTransactions) =>
+      previousTransactions.filter(
+        (item) => item.id !== transaction.id
+      )
+    );
+
+  } catch (error) {
+    alert(error.message || "Failed to delete transaction.");
+  }
 }
   // Calculate total income
   const totalIncome = transactions
@@ -877,14 +907,25 @@ const filteredTransactions = transactions.filter((transaction) => {
                           </td>
 
                           <td>
-                            <button
-  className="transaction-more-button"
-  aria-label={`Edit ${transaction.title}`}
-  title="Edit transaction"
-  onClick={() => handleEditTransaction(transaction)}
->
-  <MoreHorizontal size={19} />
-</button>
+                            <div className="transaction-actions">
+  <button
+    className="transaction-more-button"
+    aria-label={`Edit ${transaction.title}`}
+    title="Edit transaction"
+    onClick={() => handleEditTransaction(transaction)}
+  >
+    <MoreHorizontal size={19} />
+  </button>
+
+  <button
+    className="transaction-delete-button"
+    aria-label={`Delete ${transaction.title}`}
+    title="Delete transaction"
+    onClick={() => handleDeleteTransaction(transaction)}
+  >
+    <Trash2 size={18} />
+  </button>
+</div>
                           </td>
                         </tr>
                       );

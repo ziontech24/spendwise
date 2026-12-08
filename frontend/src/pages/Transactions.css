@@ -788,3 +788,25 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+.transaction-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.transaction-delete-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: #dc5555;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.transaction-delete-button:hover {
+  background-color: #fff0f0;
+}
