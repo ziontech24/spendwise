@@ -810,3 +810,140 @@
 .transaction-delete-button:hover {
   background-color: #fff0f0;
 }
+/* Delete confirmation dialog */
+.delete-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 35, 32, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.delete-dialog {
+  background: #ffffff;
+  width: 100%;
+  max-width: 420px;
+  padding: 32px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+  animation: dialogAppear 0.2s ease;
+}
+
+.delete-dialog-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: #fff0f0;
+  color: #dc5555;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delete-dialog h2 {
+  color: #173f39;
+  font-size: 21px;
+  margin: 0 0 12px;
+}
+
+.delete-dialog p {
+  color: #71817d;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 26px;
+}
+
+.delete-dialog p strong {
+  color: #263c37;
+}
+
+.delete-dialog-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.delete-dialog-actions button {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.delete-cancel-button {
+  background: #f3f6f5;
+  border: 1px solid #e1e9e6;
+  color: #45615a;
+}
+
+.delete-cancel-button:hover {
+  background: #e8efec;
+}
+
+.delete-confirm-button {
+  background: #dc5555;
+  border: 1px solid #dc5555;
+  color: #ffffff;
+}
+
+.delete-confirm-button:hover {
+  background: #c74343;
+}
+
+.delete-dialog-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@keyframes dialogAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+/* Toast notifications */
+.toast-notification {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  padding: 15px 22px;
+  border-radius: 12px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 1100;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+  animation: toastAppear 0.3s ease;
+}
+
+.toast-notification.success {
+  background: #16856b;
+}
+
+.toast-notification.error {
+  background: #dc5555;
+}
+
+@keyframes toastAppear {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

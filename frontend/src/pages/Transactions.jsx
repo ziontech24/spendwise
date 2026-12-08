@@ -74,6 +74,10 @@ const [showCategoryInput, setShowCategoryInput] = useState(false);
 const [newCategoryName, setNewCategoryName] = useState("");
 const [categorySaving, setCategorySaving] = useState(false);
 const [categoryError, setCategoryError] = useState("");
+const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+const [transactionToDelete, setTransactionToDelete] = useState(null);
+const [deleting, setDeleting] = useState(false);
+const [toast, setToast] = useState(null);
   const { user } = useAuth();
 
   // Load financial records from the backend
@@ -352,31 +356,48 @@ function handleEditTransaction(transaction) {
     behavior: "smooth",
   });
 }
-async function handleDeleteTransaction(transaction) {
-  const confirmed = window.confirm(
-    `Are you sure you want to delete this ${transaction.type} transaction?`
-  );
+function showToast(type, message) {
+  setToast({ type, message });
 
-  // Stop if the user cancels
-  if (!confirmed) return;
+  setTimeout(() => {
+    setToast(null);
+  }, 3000);
+}
+// Open the confirmation dialog
+function handleDeleteTransaction(transaction) {
+  setTransactionToDelete(transaction);
+  setShowDeleteDialog(true);
+}
+
+// Confirm and perform deletion
+async function confirmDeleteTransaction() {
+  if (!transactionToDelete) return;
 
   try {
-    // Delete the record from the backend
-    if (transaction.type === "income") {
-      await deleteIncome(transaction.backendId);
+    setDeleting(true);
+
+    if (transactionToDelete.type === "income") {
+      await deleteIncome(transactionToDelete.backendId);
     } else {
-      await deleteExpense(transaction.backendId);
+      await deleteExpense(transactionToDelete.backendId);
     }
 
-    // Remove the deleted transaction from the frontend
     setTransactions((previousTransactions) =>
       previousTransactions.filter(
-        (item) => item.id !== transaction.id
+        (item) => item.id !== transactionToDelete.id
       )
     );
 
+    setShowDeleteDialog(false);
+    setTransactionToDelete(null);
+    showToast("success", "Transaction deleted successfully!");
   } catch (error) {
-    alert(error.message || "Failed to delete transaction.");
+  showToast(
+    "error",
+    error.message || "Failed to delete transaction."
+  );
+} finally {
+    setDeleting(false);
   }
 }
   // Calculate total income
@@ -668,11 +689,7 @@ const filteredTransactions = transactions.filter((transaction) => {
                   className="primary-button"
                   disabled={saving}
                 >
-                  {saving
-  ? "Saving..."
-  : editingTransaction
-    ? "Update transaction"
-    : "Save transaction"}
+                  {saving ? "Saving...": editingTransaction ? "Update transaction" : "Save transaction"}
                 </button>
               </form>
             </section>
@@ -965,6 +982,56 @@ const filteredTransactions = transactions.filter((transaction) => {
           <footer className="dashboard-footer">
             Made for your financial peace of mind. 💚
           </footer>
+          {/* Delete confirmation dialog */}
+{showDeleteDialog && transactionToDelete && (
+  <div className="delete-dialog-overlay">
+    <div
+      className="delete-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-dialog-title"
+    >
+      <div className="delete-dialog-icon">
+        <Trash2 size={26} />
+      </div>
+
+      <h2 id="delete-dialog-title">Delete transaction?</h2>
+
+      <p>
+        Are you sure you want to delete{" "}
+        <strong>{transactionToDelete.title}</strong>?
+        This action cannot be undone.
+      </p>
+
+      <div className="delete-dialog-actions">
+        <button
+          className="delete-cancel-button"
+          onClick={() => {
+            setShowDeleteDialog(false);
+            setTransactionToDelete(null);
+          }}
+          disabled={deleting}
+        >
+          Cancel
+        </button>
+
+        <button
+          className="delete-confirm-button"
+          onClick={confirmDeleteTransaction}
+          disabled={deleting}
+        >
+          {deleting ? "Deleting..." : "Yes, delete"}
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+{/* Toast notification */}
+{toast && (
+  <div className={`toast-notification ${toast.type}`}>
+    {toast.message}
+  </div>
+)}
         </div>
       </main>
     </div>
