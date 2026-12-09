@@ -41,7 +41,49 @@ def validate_expense_category(
             detail="Expense category not found.",
         )
 
+# Validate that no overlapping budget exists
+# for the same user and category
+def validate_budget_overlap(
+    category_id: int | None,
+    start_date,
+    end_date,
+    current_user: User,
+    db: Session,
+    exclude_budget_id: int | None = None,
+):
+    query = db.query(Budget).filter(
+        Budget.user_id == current_user.id,
+        Budget.start_date <= end_date,
+        Budget.end_date >= start_date,
+    )
 
+    # Match the same category
+    if category_id is None:
+        query = query.filter(
+            Budget.category_id.is_(None)
+        )
+    else:
+        query = query.filter(
+            Budget.category_id == category_id
+        )
+
+    # Exclude the budget currently being edited
+    if exclude_budget_id is not None:
+        query = query.filter(
+            Budget.id != exclude_budget_id
+        )
+
+    overlapping_budget = query.first()
+
+    if overlapping_budget is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "A budget already exists for this category "
+                "during the selected dates. Please edit the "
+                "existing budget or choose a different date range."
+            ),
+        )
 # Create a new budget
 @router.post(
     "/",
@@ -57,6 +99,15 @@ def create_budget(
         budget_data.category_id,
         current_user,
         db,
+    )
+
+    # Check for overlapping budgets
+    validate_budget_overlap(
+        category_id=budget_data.category_id,
+        start_date=budget_data.start_date,
+        end_date=budget_data.end_date,
+        current_user=current_user,
+        db=db,
     )
 
     new_budget = Budget(
@@ -144,6 +195,15 @@ def update_budget(
         budget_data.category_id,
         current_user,
         db,
+    )
+    # Check for overlapping budgets, excluding the current budget
+    validate_budget_overlap(
+        category_id=budget_data.category_id,
+        start_date=budget_data.start_date,
+        end_date=budget_data.end_date,
+        current_user=current_user,
+        db=db,
+        exclude_budget_id=budget.id,
     )
 
     budget.category_id = budget_data.category_id
