@@ -409,10 +409,10 @@
 }
 
 .progress-fill {
-  width: 65%;
   height: 100%;
   border-radius: 10px;
   background: #116b62;
+  transition: width 0.3s ease;
 }
 
 .budget-progress span {
@@ -569,4 +569,137 @@
 
 .logout-button:hover {
   background: rgba(17, 107, 98, 0.08);
+}
+/* Recent Transactions */
+.recent-transactions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.recent-transaction-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf1ef;
+}
+
+.recent-transaction-item:last-child {
+  border-bottom: none;
+}
+
+.transaction-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.transaction-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.transaction-icon.income {
+  background: #e5f5ed;
+  color: #16834a;
+}
+
+.transaction-icon.expense {
+  background: #fff0ed;
+  color: #d65b45;
+}
+
+.transaction-info h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #263b36;
+  margin: 0 0 5px;
+}
+
+.transaction-info p {
+  font-size: 12px;
+  color: #899691;
+  margin: 0;
+}
+
+.recent-transaction-item strong {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.recent-transaction-item strong.income {
+  color: #16834a;
+}
+
+.recent-transaction-item strong.expense {
+  color: #d65b45;
+}
+/* Upcoming Expenses */
+.upcoming-expenses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.upcoming-expense-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf1ef;
+}
+
+.upcoming-expense-item:last-child {
+  border-bottom: none;
+}
+
+.upcoming-expense-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.upcoming-expense-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #eef3ff;
+  color: #5473b8;
+}
+
+.upcoming-expense-info h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #263b36;
+  margin: 0 0 5px;
+}
+
+.upcoming-expense-info p {
+  font-size: 12px;
+  color: #899691;
+  margin: 0;
+}
+
+.upcoming-expense-item strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #d65b45;
+  white-space: nowrap;
 }

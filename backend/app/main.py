@@ -11,6 +11,7 @@ from app.routes.expense import router as expense_router
 from app.routes.budget import router as budget_router
 from app.routes.debts import router as debts_router
 from app.routes.repayments import router as repayments_router
+from app.routes.planned_expense import router as planned_expenses_router
 # Create the FastAPI application
 app = FastAPI(
     title="SpendWise API",
@@ -37,6 +38,7 @@ app.include_router(expense_router)
 app.include_router(budget_router)
 app.include_router(debts_router)
 app.include_router(repayments_router)
+app.include_router(planned_expenses_router)
 # Health check endpoint
 @app.get("/health")
 def health_check():

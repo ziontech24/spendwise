@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -16,44 +17,14 @@ import {
 } from "lucide-react";
 import { NavLink,useNavigate  } from "react-router-dom";
 
+import { getIncome } from "../services/income";
+import { getExpenses } from "../services/expenses";
+import { getBudgets } from "../services/budgets";
+import { formatETB } from "../utils/currency";
+import { getPlannedExpenses } from "../services/plannedExpenses";
+
 import { useAuth } from "../context/AuthContext";
 import "./Dashboard.css";
-
-// Temporary sample financial data
-const financialData = [
-  {
-    title: "Total Income",
-    amount: "15,000",
-    change: "+12.5%",
-    description: "Compared to last month",
-    icon: ArrowDownRight,
-    type: "income",
-  },
-  {
-    title: "Total Expenses",
-    amount: "6,500",
-    change: "+4.2%",
-    description: "Compared to last month",
-    icon: ArrowUpRight,
-    type: "expense",
-  },
-  {
-    title: "Available Balance",
-    amount: "8,500",
-    change: "Your current balance",
-    description: "Based on recorded transactions",
-    icon: Wallet,
-    type: "balance",
-  },
-  {
-    title: "Budget Remaining",
-    amount: "3,500",
-    change: "35% remaining",
-    description: "Of your monthly budget",
-    icon: ChartNoAxesCombined,
-    type: "budget",
-  },
-];
 
 const navigationItems = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
@@ -239,7 +210,9 @@ function SummaryCard({ item }) {
         </div>
       </div>
 
-      <h2>ETB {item.amount}</h2>
+      <h2>
+  {item.amount === null ? "Not set" : formatETB(item.amount)}
+</h2>
 
       <p className="summary-change">{item.change}</p>
       <p className="summary-description">{item.description}</p>
@@ -249,7 +222,226 @@ function SummaryCard({ item }) {
 
 function Dashboard() {
   const today = new Date();
+    // Store financial records retrieved from the backend
+  const [incomeRecords, setIncomeRecords] = useState([]);
+  const [expenseRecords, setExpenseRecords] = useState([]);
+  const [budgetRecords, setBudgetRecords] = useState([]);
+  const [plannedExpenseRecords, setPlannedExpenseRecords] = useState([]);
+  // Track loading and errors
+  const [isLoading, setIsLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState("");
+    useEffect(() => {
+    async function fetchDashboardData() {
+      try {
+        setIsLoading(true);
+        setDashboardError("");
 
+        const [
+  incomeData,
+  expenseData,
+  budgetData,
+  plannedExpenseData,
+] = await Promise.all([
+  getIncome(),
+  getExpenses(),
+  getBudgets(),
+  getPlannedExpenses(),
+]);
+
+        setIncomeRecords(incomeData);
+        setExpenseRecords(expenseData);
+        setBudgetRecords(budgetData);
+        setPlannedExpenseRecords(plannedExpenseData);
+      } catch (error) {
+        console.error("Failed to load dashboard data:", error);
+
+        setDashboardError(
+          error.message || "Unable to load financial information."
+        );
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchDashboardData();
+  }, []);
+  const currentYear = today.getFullYear();
+  const currentMonth = today.getMonth();
+
+  const monthStart = new Date(
+    currentYear,
+    currentMonth,
+    1
+  );
+
+  const monthEnd = new Date(
+    currentYear,
+    currentMonth + 1,
+    0
+  );
+
+  const isDateInCurrentMonth = (dateValue) => {
+    const date = new Date(`${dateValue}T00:00:00`);
+
+    return (
+      date.getFullYear() === currentYear &&
+      date.getMonth() === currentMonth
+    );
+  };
+
+  // Calculate current month's income
+  const totalIncomeMinor = incomeRecords
+    .filter((record) =>
+      isDateInCurrentMonth(record.date_received)
+    )
+    .reduce(
+      (total, record) => total + record.amount_minor,
+      0
+    );
+
+  // Calculate current month's expenses
+  const totalExpensesMinor = expenseRecords
+    .filter((record) =>
+      isDateInCurrentMonth(record.date_spent)
+    )
+    .reduce(
+      (total, record) => total + record.amount_minor,
+      0
+    );
+
+  // Calculate available balance
+  const availableBalanceMinor =
+    totalIncomeMinor - totalExpensesMinor;
+
+  // Find budgets that overlap the current month
+  const activeBudgets = budgetRecords.filter((budget) => {
+    const budgetStart = new Date(
+      `${budget.start_date}T00:00:00`
+    );
+
+    const budgetEnd = new Date(
+      `${budget.end_date}T00:00:00`
+    );
+
+    return budgetStart <= monthEnd && budgetEnd >= monthStart;
+  });
+
+  // Prefer the overall budget when one exists
+  const overallBudgets = activeBudgets.filter(
+    (budget) => budget.category_id === null
+  );
+
+  const selectedBudgets =
+    overallBudgets.length > 0
+      ? overallBudgets
+      : activeBudgets;
+
+  const totalBudgetMinor = selectedBudgets.reduce(
+    (total, budget) => total + budget.amount_minor,
+    0
+  );
+
+  // Calculate remaining budget
+  const hasActiveBudget = selectedBudgets.length > 0;
+
+  const budgetRemainingMinor = hasActiveBudget
+    ? totalBudgetMinor - totalExpensesMinor
+    : null;
+    // Calculate the percentage of the budget already used
+const budgetUsedPercentage =
+  hasActiveBudget && totalBudgetMinor > 0
+    ? Math.round(
+        (totalExpensesMinor / totalBudgetMinor) * 100
+      )
+    : 0;
+
+// Prevent the progress bar from exceeding 100%
+const progressWidth = Math.min(budgetUsedPercentage, 100);
+    // Financial summary cards using real backend data
+  const financialData = [
+    {
+      title: "Total Income",
+      amount: totalIncomeMinor,
+      change: "This month",
+      description: "Based on recorded income",
+      icon: ArrowDownRight,
+      type: "income",
+    },
+    {
+      title: "Total Expenses",
+      amount: totalExpensesMinor,
+      change: "This month",
+      description: "Based on recorded expenses",
+      icon: ArrowUpRight,
+      type: "expense",
+    },
+    {
+      title: "Available Balance",
+      amount: availableBalanceMinor,
+      change: "Current balance",
+      description: "Income minus expenses this month",
+      icon: Wallet,
+      type: "balance",
+    },
+    {
+      title: "Budget Remaining",
+      amount: budgetRemainingMinor,
+      change: hasActiveBudget
+        ? "Current month"
+        : "No active budget",
+      description: hasActiveBudget
+        ? "Remaining from your monthly budget"
+        : "Create a budget to track your spending",
+      icon: ChartNoAxesCombined,
+      type: "budget",
+    },
+  ];
+  const recentTransactions = [
+  ...incomeRecords.map((record) => ({
+    id: `income-${record.id}`,
+    title: record.source || "Income",
+    description: record.description || "Income received",
+    amount: record.amount_minor,
+    date: record.date_received,
+    type: "income",
+  })),
+
+  ...expenseRecords.map((record) => ({
+    id: `expense-${record.id}`,
+    title: record.description || "Expense",
+    description: "Expense recorded",
+    amount: record.amount_minor,
+    date: record.date_spent,
+    type: "expense",
+  })),
+]
+ .sort((a, b) => new Date(b.date) - new Date(a.date))
+  .slice(0, 5);
+
+
+// Add upcomingExpenses here
+const upcomingExpenses = plannedExpenseRecords
+  .filter((expense) => {
+    const plannedDate = new Date(
+      `${expense.planned_date}T00:00:00`
+    );
+
+    const todayStart = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate()
+    );
+
+    return (
+      expense.status === "planned" &&
+      plannedDate >= todayStart
+    );
+  })
+  .sort(
+    (a, b) =>
+      new Date(a.planned_date) - new Date(b.planned_date)
+  )
+  .slice(0, 4);
   const { user, handleLogout } = useAuth();
   console.log("Logged-in user:", user);
   const username = user?.username || "User";
@@ -321,7 +513,12 @@ function Dashboard() {
                 <p>Here's how your money is doing this month.</p>
               </div>
 
-              <span className="period-label">November 2026</span>
+              <span className="period-label">
+  {today.toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  })}
+</span>
             </div>
 
             <div className="summary-grid">
@@ -341,17 +538,26 @@ function Dashboard() {
               <h3>A little spending guidance</h3>
 
               <p>
-                You have ETB 3,500 remaining in your monthly budget.
-                Keep an eye on your spending and remember to leave
-                room for upcoming expenses.
-              </p>
+  {hasActiveBudget
+    ? budgetRemainingMinor >= 0
+      ? `You have ${formatETB(budgetRemainingMinor)} remaining in your monthly budget. Keep an eye on your spending and remember to leave room for upcoming expenses.`
+      : `You have exceeded your monthly budget by ${formatETB(Math.abs(budgetRemainingMinor))}. Consider reviewing your spending.`
+    : "You don't have an active budget for this month yet. Create a budget to start tracking your spending."}
+</p>
 
               <div className="budget-progress">
                 <div className="progress-track">
-                  <div className="progress-fill"></div>
+                  <div
+  className="progress-fill"
+  style={{ width: `${progressWidth}%` }}
+></div>
                 </div>
 
-                <span>65% of budget used</span>
+                <span>
+  {hasActiveBudget
+    ? `${budgetUsedPercentage}% of budget used`
+    : "No active budget"}
+</span>
               </div>
             </div>
           </section>
@@ -368,16 +574,64 @@ function Dashboard() {
                 <button className="text-button">View all</button>
               </div>
 
-              <div className="empty-state">
-                <ArrowLeftRight size={28} />
+              {isLoading ? (
+  <div className="empty-state">
+    <p>Loading transactions...</p>
+  </div>
+) : dashboardError ? (
+  <div className="empty-state">
+    <p>{dashboardError}</p>
+  </div>
+) : recentTransactions.length === 0 ? (
+  <div className="empty-state">
+    <ArrowLeftRight size={28} />
 
-                <h3>Your transactions will appear here</h3>
+    <h3>Your transactions will appear here</h3>
 
-                <p>
-                  Once you record your income and expenses,
-                  you can track them here.
-                </p>
-              </div>
+    <p>
+      Once you record your income and expenses,
+      you can track them here.
+    </p>
+  </div>
+) : (
+  <div className="recent-transactions-list">
+    {recentTransactions.map((transaction) => (
+      <div className="recent-transaction-item" key={transaction.id}>
+        <div className="transaction-info">
+          <div
+            className={`transaction-icon ${transaction.type}`}
+          >
+            {transaction.type === "income" ? (
+              <ArrowDownRight size={20} />
+            ) : (
+              <ArrowUpRight size={20} />
+            )}
+          </div>
+
+          <div>
+            <h3>{transaction.title}</h3>
+            <p>
+              {transaction.type === "income" ? "Income" : "Expense"} ·{" "}
+              {new Date(`${transaction.date}T00:00:00`).toLocaleDateString(
+                "en-US",
+                {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                }
+              )}
+            </p>
+          </div>
+        </div>
+
+        <strong className={transaction.type}>
+          {transaction.type === "income" ? "+" : "-"}
+          {formatETB(transaction.amount)}
+        </strong>
+      </div>
+    ))}
+  </div>
+)}
             </article>
 
             <article className="dashboard-panel">
@@ -390,16 +644,54 @@ function Dashboard() {
                 <CalendarDays size={21} />
               </div>
 
-              <div className="empty-state">
-                <CalendarDays size={28} />
+              {isLoading ? (
+  <div className="empty-state">
+    <p>Loading upcoming expenses...</p>
+  </div>
+) : dashboardError ? (
+  <div className="empty-state">
+    <p>{dashboardError}</p>
+  </div>
+) : upcomingExpenses.length === 0 ? (
+  <div className="empty-state">
+    <CalendarDays size={28} />
 
-                <h3>Nothing planned yet</h3>
+    <h3>Nothing planned yet</h3>
 
-                <p>
-                  Add a planned expense to prepare for
-                  upcoming payments.
-                </p>
-              </div>
+    <p>
+      Add a planned expense to prepare for
+      upcoming payments.
+    </p>
+  </div>
+) : (
+  <div className="upcoming-expenses-list">
+    {upcomingExpenses.map((expense) => (
+      <div className="upcoming-expense-item" key={expense.id}>
+        <div className="upcoming-expense-info">
+          <div className="upcoming-expense-icon">
+            <CalendarDays size={20} />
+          </div>
+
+          <div>
+            <h3>{expense.title}</h3>
+
+            <p>
+              {new Date(
+                `${expense.planned_date}T00:00:00`
+              ).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
+            </p>
+          </div>
+        </div>
+
+        <strong>{formatETB(expense.amount_minor)}</strong>
+      </div>
+    ))}
+  </div>
+)}
             </article>
           </section>
 
