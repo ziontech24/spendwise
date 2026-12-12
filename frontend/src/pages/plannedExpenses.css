@@ -1,0 +1,310 @@
+/* Planned Expenses Page */
+
+.planned-expenses-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.planned-expenses-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.planned-expenses-heading h2 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #173b37;
+  margin-bottom: 8px;
+}
+
+.planned-expenses-heading p {
+  color: #71817d;
+  font-size: 14px;
+}
+
+.add-expense-button {
+  background: #116b62;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.add-expense-button:hover {
+  background: #0d554e;
+}
+
+/* Form */
+
+.planned-expense-form {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid #e5eeeb;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.planned-expense-form h3 {
+  color: #173b37;
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+
+.planned-expense-form input,
+.planned-expense-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dce7e3;
+  border-radius: 9px;
+  outline: none;
+  font-size: 14px;
+  font-family: inherit;
+  color: #263c38;
+  box-sizing: border-box;
+}
+
+.planned-expense-form input:focus,
+.planned-expense-form textarea:focus {
+  border-color: #116b62;
+  box-shadow: 0 0 0 3px rgba(17, 107, 98, 0.1);
+}
+
+.planned-expense-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.save-expense-button {
+  align-self: flex-start;
+  background: #116b62;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  padding: 11px 22px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Expense Cards */
+
+.planned-expenses-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.planned-expense-card {
+  background: white;
+  border: 1px solid #e7efec;
+  border-radius: 16px;
+  padding: 22px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.planned-expense-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(20, 60, 50, 0.07);
+}
+
+.planned-expense-card h3 {
+  font-size: 17px;
+  color: #173b37;
+  margin-bottom: 10px;
+}
+
+.planned-expense-date {
+  color: #82918c;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.planned-expense-amount {
+  color: #116b62;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.planned-expense-status {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #e8f5ef;
+  color: #23734e;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* Empty and Loading States */
+
+.planned-expenses-empty {
+  background: white;
+  padding: 35px;
+  text-align: center;
+  border-radius: 16px;
+  color: #82918c;
+  border: 1px dashed #dce7e3;
+}
+.expense-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.expense-actions button {
+  padding: 9px 13px;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #e8f5ef;
+  color: #116b62;
+}
+
+.expense-actions button:last-child {
+  background: #fff0ed;
+  color: #c45b49;
+}
+
+.expense-actions button:hover {
+  opacity: 0.8;
+}
+.planned-expense-card > button {
+  background: #116b62;
+  color: white;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 15px;
+}
+
+.planned-expense-card > button:hover {
+  background: #0d554e;
+}
+.planned-expense-card > .delete-expense-button {
+  background: #fff0ed;
+  color: #c45b49;
+  margin-left: 8px;
+}
+
+.planned-expense-card > .delete-expense-button:hover {
+  background: #fce0da;
+}
+/* Delete Button */
+
+.planned-expense-card > .delete-expense-button {
+  background: #fff0ed;
+  color: #d64545;
+  margin-left: 8px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.planned-expense-card > .delete-expense-button:hover {
+  background: #fbd8d8;
+}
+
+/* Delete Confirmation Modal */
+/* Delete Confirmation Modal */
+
+.delete-modal-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-color: rgba(0, 0, 0, 0.6) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  z-index: 999999 !important;
+}
+
+.delete-modal {
+  position: relative !important;
+  width: 90% !important;
+  max-width: 430px !important;
+  background-color: #ffffff !important;
+  padding: 32px !important;
+  border-radius: 18px !important;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3) !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+}
+
+
+
+.delete-modal-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff0ed;
+  color: #d64545;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 auto 18px;
+}
+
+.delete-modal h3 {
+  color: #173b37;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.delete-modal p {
+  color: #71817d;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+.delete-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.delete-modal-actions button {
+  padding: 11px 18px;
+  border: none;
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.keep-expense-button {
+  background: #edf3f1;
+  color: #36544e;
+}
+
+.confirm-delete-button {
+  background: #d64545;
+  color: white;
+}
+
+.confirm-delete-button:hover {
+  background: #b83232;
+}
