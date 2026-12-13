@@ -19,7 +19,6 @@ const navigationItems = [
   { label: "Transactions", icon: ArrowLeftRight, path: "/transactions" },
   { label: "Budgets", icon: Wallet, path: "/budgets" },
   { label: "Debt Management", icon: HandCoins, path: "/debts" },
-  { label: "People & Money", icon: Users, path: "/people-money" },
   { label: "Planned Expenses", icon: CalendarDays, path: "/planned-expenses" },
   { label: "Reports", icon: ChartNoAxesCombined, path: "/reports" },
 ];
