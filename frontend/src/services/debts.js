@@ -60,3 +60,9 @@ export async function deleteRepayment(repaymentId) {
     method: "DELETE",
   });
 }
+// Get repayment summary for a date range
+export async function getRepaymentSummary(startDate, endDate) {
+  return apiRequest(
+    `/repayments/summary?start_date=${startDate}&end_date=${endDate}`
+  );
+}

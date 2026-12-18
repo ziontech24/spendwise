@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from sqlalchemy import func
+from sqlalchemy import func, case
+from datetime import date
 
 from app.database.connection import get_db
 from app.core.dependencies import get_current_user
@@ -154,7 +155,48 @@ def get_debt_repayments(
         .all()
     )
 
+# Get monthly repayment summary for the current user
+@router.get("/repayments/summary")
+def get_repayment_summary(
+    start_date: date,
+    end_date: date,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    repayments = (
+        db.query(
+            func.coalesce(
+                func.sum(
+                    case(
+                        (Debt.direction == "lent", Repayment.amount_minor),
+                        else_=0,
+                    )
+                ),
+                0,
+            ).label("received_minor"),
+            func.coalesce(
+                func.sum(
+                    case(
+                        (Debt.direction == "borrowed", Repayment.amount_minor),
+                        else_=0,
+                    )
+                ),
+                0,
+            ).label("made_minor"),
+        )
+        .join(Debt, Repayment.debt_id == Debt.id)
+        .filter(
+            Debt.user_id == current_user.id,
+            Repayment.repayment_date >= start_date,
+            Repayment.repayment_date <= end_date,
+        )
+        .one()
+    )
 
+    return {
+        "received_minor": repayments.received_minor,
+        "made_minor": repayments.made_minor,
+    }
 # Get a specific repayment
 @router.get(
     "/repayments/{repayment_id}",

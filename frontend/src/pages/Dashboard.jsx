@@ -22,6 +22,7 @@ import { getExpenses } from "../services/expenses";
 import { getBudgets } from "../services/budgets";
 import { formatETB } from "../utils/currency";
 import { getPlannedExpenses } from "../services/plannedExpenses";
+import { getRepaymentSummary } from "../services/debts";
 import Sidebar from "../components/Sidebar";
 import { useAuth } from "../context/AuthContext";
 import "./Dashboard.css";
@@ -145,6 +146,10 @@ function Dashboard() {
   const [expenseRecords, setExpenseRecords] = useState([]);
   const [budgetRecords, setBudgetRecords] = useState([]);
   const [plannedExpenseRecords, setPlannedExpenseRecords] = useState([]);
+  const [repaymentSummary, setRepaymentSummary] = useState({
+  received_minor: 0,
+  made_minor: 0,
+});
   // Track loading and errors
   const [isLoading, setIsLoading] = useState(true);
   const [dashboardError, setDashboardError] = useState("");
@@ -154,22 +159,37 @@ function Dashboard() {
         setIsLoading(true);
         setDashboardError("");
 
-        const [
+        // Get the current month's date range
+const today = new Date();
+
+const year = today.getFullYear();
+const month = today.getMonth();
+
+const startDate = `${year}-${String(month + 1).padStart(2, "0")}-01`;
+
+const lastDay = new Date(year, month + 1, 0).getDate();
+
+const endDate = `${year}-${String(month + 1).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+
+const [
   incomeData,
   expenseData,
   budgetData,
   plannedExpenseData,
+  repaymentData,
 ] = await Promise.all([
   getIncome(),
   getExpenses(),
   getBudgets(),
   getPlannedExpenses(),
+  getRepaymentSummary(startDate, endDate),
 ]);
 
         setIncomeRecords(incomeData);
         setExpenseRecords(expenseData);
         setBudgetRecords(budgetData);
         setPlannedExpenseRecords(plannedExpenseData);
+        setRepaymentSummary(repaymentData);
       } catch (error) {
         console.error("Failed to load dashboard data:", error);
 
@@ -228,8 +248,11 @@ function Dashboard() {
     );
 
   // Calculate available balance
-  const availableBalanceMinor =
-    totalIncomeMinor - totalExpensesMinor;
+const availableBalanceMinor =
+  totalIncomeMinor
+  - totalExpensesMinor
+  + repaymentSummary.received_minor
+  - repaymentSummary.made_minor;
 
   // Find budgets that overlap the current month
   const activeBudgets = budgetRecords.filter((budget) => {
@@ -297,7 +320,7 @@ const progressWidth = Math.min(budgetUsedPercentage, 100);
       title: "Available Balance",
       amount: availableBalanceMinor,
       change: "Current balance",
-      description: "Income minus expenses this month",
+      description: "Income and expenses, including debt repayments this month",
       icon: Wallet,
       type: "balance",
     },

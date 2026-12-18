@@ -331,6 +331,7 @@ async function confirmDeleteRepayment() {
     <input
       type="date"
       value={formData.due_date}
+      min={formData.date_recorded}
       onChange={(e) =>
         setFormData({ ...formData, due_date: e.target.value })
       }

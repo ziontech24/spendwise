@@ -6,6 +6,7 @@ from pydantic import (
     ConfigDict,
     Field,
     StringConstraints,
+    model_validator,
 )
 
 
@@ -30,6 +31,17 @@ class DebtCreate(BaseModel):
     date_recorded: date
     due_date: date | None = None
 
+    @model_validator(mode="after")
+    def validate_due_date(self):
+        if (
+            self.due_date is not None
+            and self.due_date < self.date_recorded
+        ):
+            raise ValueError(
+                "Due date cannot be earlier than the date recorded."
+            )
+        return self
+
 
 # Schema for updating a debt
 class DebtUpdate(BaseModel):
@@ -39,6 +51,17 @@ class DebtUpdate(BaseModel):
     description: DebtDescription | None = None
     date_recorded: date
     due_date: date | None = None
+
+    @model_validator(mode="after")
+    def validate_due_date(self):
+        if (
+            self.due_date is not None
+            and self.due_date < self.date_recorded
+        ):
+            raise ValueError(
+                "Due date cannot be earlier than the date recorded."
+            )
+        return self
 
 
 # Schema for returning debt information
