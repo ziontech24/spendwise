@@ -9,6 +9,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
 import PlannedExpenses from "./pages/PlannedExpenses";
 import Debts from "./pages/Debts";
+import Reports from "./pages/Reports";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
             <Route path="/budgets" element={<Budgets />} />
             <Route path="/planned-expenses" element={<PlannedExpenses />} />
             <Route path="/debts" element={<Debts />} />
+            <Route path="/reports" element={<Reports />} />
           </Route>
 
           {/* Unknown routes */}

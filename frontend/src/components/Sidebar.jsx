@@ -25,6 +25,7 @@ const navigationItems = [
 
 function Sidebar() {
   const navigate = useNavigate();
+
   const { handleLogout } = useAuth();
 
   function logout() {

@@ -1,0 +1,399 @@
+.reports-content {
+  padding-top: 30px;
+}
+
+.reports-heading {
+  margin-bottom: 32px;
+}
+
+.reports-subtitle {
+  color: #116b62;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+}
+
+.reports-heading h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.reports-heading > p:last-child {
+  color: #777;
+  font-size: 14px;
+}
+
+.reports-section {
+  margin-bottom: 35px;
+}
+
+.reports-section h2 {
+  font-size: 19px;
+  margin-bottom: 18px;
+}
+
+.reports-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.reports-summary-card {
+  background: white;
+  border: 1px solid #e9eeec;
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+}
+
+.reports-card-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.reports-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eaf5f1;
+  color: #116b62;
+}
+
+.reports-summary-card > p {
+  color: #777;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.reports-summary-card h3 {
+  font-size: 21px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.reports-summary-card > span {
+  color: #999;
+  font-size: 12px;
+}
+
+.reports-summary-card.income .reports-card-icon {
+  background: #e8f6ed;
+  color: #21834a;
+}
+
+.reports-summary-card.expenses .reports-card-icon {
+  background: #fff0ed;
+  color: #d65b46;
+}
+
+.reports-summary-card.balance .reports-card-icon {
+  background: #eaf2ff;
+  color: #4678c8;
+}
+
+.reports-summary-card.transactions .reports-card-icon {
+  background: #f1edff;
+  color: #7858c7;
+}
+
+.reports-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  color: #116b62;
+}
+
+.reports-section-heading h2 {
+  color: #222;
+  margin-bottom: 6px;
+}
+
+.reports-section-heading p {
+  color: #888;
+  font-size: 13px;
+}
+
+.expense-breakdown {
+  background: white;
+  border: 1px solid #e9eeec;
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.expense-category {
+  margin-bottom: 25px;
+}
+
+.expense-category:last-child {
+  margin-bottom: 0;
+}
+
+.expense-category-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 12px;
+}
+
+.expense-category-info h4 {
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.expense-category-info span {
+  font-size: 12px;
+  color: #999;
+}
+
+.expense-category-info strong {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.expense-progress-track {
+  width: 100%;
+  height: 9px;
+  background: #edf1ef;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.expense-progress-fill {
+  height: 100%;
+  background: #116b62;
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+.reports-empty,
+.reports-state {
+  background: white;
+  border: 1px solid #e9eeec;
+  border-radius: 14px;
+  padding: 40px 20px;
+  text-align: center;
+  color: #888;
+}
+
+.reports-empty svg {
+  color: #116b62;
+  margin-bottom: 12px;
+}
+
+.reports-empty h3 {
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.reports-empty p {
+  font-size: 13px;
+}
+
+.reports-error {
+  background: #fff0ed;
+  color: #bd4938;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+@media (max-width: 1100px) {
+  .reports-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .reports-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .expense-category-info {
+    align-items: flex-start;
+  }
+
+  .reports-heading h1 {
+    font-size: 25px;
+  }
+}
+/* Monthly Financial Trends */
+
+.monthly-trends {
+  background: white;
+  border: 1px solid #e9eeec;
+  border-radius: 14px;
+  padding: 24px;
+}
+
+.monthly-trends-legend {
+  display: flex;
+  gap: 22px;
+  margin-bottom: 25px;
+}
+
+.monthly-trends-legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #777;
+}
+
+.monthly-trends-legend i {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+
+.legend-income {
+  background: #116b62;
+}
+
+.legend-expenses {
+  background: #e69a75;
+}
+
+.monthly-chart {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 15px;
+  min-height: 280px;
+}
+
+.monthly-chart-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.monthly-bars {
+  height: 190px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  border-bottom: 1px solid #e9eeec;
+}
+
+.monthly-bar {
+  width: 25%;
+  max-width: 35px;
+  min-height: 0;
+  border-radius: 5px 5px 0 0;
+  transition: height 0.4s ease;
+}
+
+.income-bar {
+  background: #116b62;
+}
+
+.expenses-bar {
+  background: #e69a75;
+}
+
+.monthly-chart-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+  margin-top: 12px;
+  text-align: center;
+}
+
+.monthly-chart-values {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 10px;
+  color: #888;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .monthly-chart {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 30px;
+  }
+}
+/* Debt Summary */
+
+.debt-reports-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.debt-report-card {
+  background: white;
+  border: 1px solid #e9eeec;
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.debt-report-card > span {
+  display: block;
+  color: #777;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.debt-report-card h3 {
+  font-size: 22px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.debt-report-card p {
+  color: #999;
+  font-size: 12px;
+}
+
+.debt-report-card.borrowed {
+  border-left: 4px solid #e69a75;
+}
+
+.debt-report-card.lent {
+  border-left: 4px solid #116b62;
+}
+
+.debt-report-card.outstanding-borrowed {
+  border-left: 4px solid #d65b46;
+}
+
+.debt-report-card.outstanding-lent {
+  border-left: 4px solid #21834a;
+}
+
+.debt-record-count {
+  margin-top: 18px;
+  padding: 16px 20px;
+  background: #f5f8f6;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #777;
+}
+
+.debt-record-count strong {
+  color: #116b62;
+  margin-left: 5px;
+}
+
+@media (max-width: 900px) {
+  .debt-reports-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .debt-reports-grid {
+    grid-template-columns: 1fr;
+  }
+}
