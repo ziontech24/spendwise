@@ -12,7 +12,7 @@ import {
   Trash2
 } from "lucide-react";
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import { Sidebar } from "./Dashboard";
 
@@ -79,6 +79,8 @@ const [transactionToDelete, setTransactionToDelete] = useState(null);
 const [deleting, setDeleting] = useState(false);
 const [toast, setToast] = useState(null);
   const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   // Load financial records from the backend
   useEffect(() => {
@@ -153,6 +155,19 @@ setCategories(categoryRecords);
 
     loadTransactions();
   }, []);
+  // Open the transaction form when requested from another page
+useEffect(() => {
+  if (location.state?.openForm) {
+    setFormError("");
+    setShowForm(true);
+
+    // Clear navigation state so the form does not reopen on refresh
+    navigate(location.pathname, {
+      replace: true,
+      state: null,
+    });
+  }
+}, [location.state, location.pathname, navigate]);
   async function handleAddTransaction(event) {
   event.preventDefault();
 

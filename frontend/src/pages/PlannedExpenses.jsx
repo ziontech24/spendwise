@@ -8,11 +8,20 @@ import {
   createPlannedExpense,
   updatePlannedExpense,
   deletePlannedExpense,
+  markPlannedExpensePaid,
 } from "../services/plannedExpenses";
 import "./PlannedExpenses.css";
-
+import {
+  getCategories,
+  createCategory,
+} from "../services/categories";
 function PlannedExpenses() {
   const [plannedExpenses, setPlannedExpenses] = useState([]);
+  const [expenseCategories, setExpenseCategories] = useState([]);
+  const [showCategoryInput, setShowCategoryInput] = useState(false);
+const [newCategoryName, setNewCategoryName] = useState("");
+const [categorySaving, setCategorySaving] = useState(false);
+const [categoryError, setCategoryError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -20,6 +29,7 @@ function PlannedExpenses() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [formData, setFormData] = useState({
+  category_id: "",
   title: "",
   amount: "",
   planned_date: "",
@@ -32,8 +42,16 @@ function PlannedExpenses() {
         setIsLoading(true);
         setError("");
 
-        const data = await getPlannedExpenses();
-        setPlannedExpenses(data);
+        const [plannedData, categoryData] = await Promise.all([
+  getPlannedExpenses(),
+  getCategories(),
+]);
+
+setPlannedExpenses(plannedData);
+
+setExpenseCategories(
+  categoryData.filter((category) => category.type === "expense")
+);
       } catch (err) {
         setError(err.message || "Failed to load planned expenses.");
       } finally {
@@ -43,12 +61,53 @@ function PlannedExpenses() {
 
     fetchPlannedExpenses();
   }, []);
+  async function handleAddCategory(e) {
+  e.preventDefault();
+
+  setCategoryError("");
+
+  const categoryName = newCategoryName.trim();
+
+  if (!categoryName) {
+    setCategoryError("Please enter a category name.");
+    return;
+  }
+
+  try {
+    setCategorySaving(true);
+
+    const createdCategory = await createCategory({
+      name: categoryName,
+      type: "expense",
+    });
+
+    setExpenseCategories((previous) => [
+      ...previous,
+      createdCategory,
+    ]);
+
+    setFormData((previous) => ({
+      ...previous,
+      category_id: String(createdCategory.id),
+    }));
+
+    setNewCategoryName("");
+    setShowCategoryInput(false);
+
+  } catch (err) {
+    setCategoryError(
+      err.message || "Unable to create category."
+    );
+  } finally {
+    setCategorySaving(false);
+  }
+}
 async function handleSaveExpense(e) {
   e.preventDefault();
 
   try {
     const expenseData = {
-  category_id: null,
+  category_id: Number(formData.category_id),
   title: formData.title,
   amount_minor: Math.round(Number(formData.amount) * 100),
   planned_date: formData.planned_date,
@@ -68,15 +127,13 @@ async function handleSaveExpense(e) {
         )
       );
     } else {
-      const newExpense = await createPlannedExpense({
-        ...expenseData,
-        category_id: null,
-      });
+      const newExpense = await createPlannedExpense(expenseData);
 
       setPlannedExpenses((previous) => [...previous, newExpense]);
     }
 
     setFormData({
+      category_id: "",
       title: "",
       amount: "",
       planned_date: "",
@@ -92,14 +149,22 @@ async function handleSaveExpense(e) {
 }
 async function handleStatusChange(expense, newStatus) {
   try {
-    const updatedExpense = await updatePlannedExpense(expense.id, {
-      category_id: expense.category_id,
-      title: expense.title,
-      amount_minor: expense.amount_minor,
-      planned_date: expense.planned_date,
-      description: expense.description,
-      status: newStatus,
-    });
+    let updatedExpense;
+
+    if (newStatus === "paid") {
+      // Create an actual expense and mark the planned expense as paid
+      updatedExpense = await markPlannedExpensePaid(expense.id);
+    } else {
+      // Cancel the planned expense
+      updatedExpense = await updatePlannedExpense(expense.id, {
+        category_id: expense.category_id,
+        title: expense.title,
+        amount_minor: expense.amount_minor,
+        planned_date: expense.planned_date,
+        description: expense.description,
+        status: newStatus,
+      });
+    }
 
     setPlannedExpenses((previous) =>
       previous.map((item) =>
@@ -159,6 +224,65 @@ async function handleDeleteExpense(expenseId) {
 {showForm && (
   <form className="planned-expense-form" onSubmit={handleSaveExpense}>
   <h3>Add New Planned Expense</h3>
+  <select
+  value={formData.category_id}
+  onChange={(e) =>
+    setFormData({ ...formData, category_id: e.target.value })
+  }
+  required
+>
+  <option value="">Select expense category</option>
+
+  {expenseCategories.map((category) => (
+    <option key={category.id} value={category.id}>
+      {category.name}
+    </option>
+  ))}
+</select>
+{!showCategoryInput && (
+  <button
+    type="button"
+    className="add-category-button"
+    onClick={() => {
+      setCategoryError("");
+      setShowCategoryInput(true);
+    }}
+  >
+    + Add New Category
+  </button>
+)}
+
+{showCategoryInput && (
+  <div className="new-category-form">
+    <input
+      type="text"
+      placeholder="Enter category name"
+      value={newCategoryName}
+      onChange={(e) => setNewCategoryName(e.target.value)}
+    />
+
+    <button
+      type="button"
+      onClick={handleAddCategory}
+      disabled={categorySaving}
+    >
+      {categorySaving ? "Saving..." : "Save Category"}
+    </button>
+
+    <button
+      type="button"
+      onClick={() => {
+        setShowCategoryInput(false);
+        setNewCategoryName("");
+        setCategoryError("");
+      }}
+    >
+      Cancel
+    </button>
+
+    {categoryError && <p>{categoryError}</p>}
+  </div>
+)}
     <input
       type="text"
       placeholder="Expense title"
@@ -238,6 +362,7 @@ async function handleDeleteExpense(expenseId) {
     setEditingId(expense.id);
 
     setFormData({
+      category_id: expense.category_id?.toString() || "",
       title: expense.title,
       amount: (expense.amount_minor / 100).toString(),
       planned_date: expense.planned_date,

@@ -37,6 +37,12 @@ class Expense(Base):
         ForeignKey("categories.id"),
         nullable=False,
     )
+    planned_expense_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("planned_expenses.id", ondelete="SET NULL"),
+        nullable=True,
+        unique=True,
+    )
 
     amount_minor: Mapped[int] = mapped_column(
         Integer,

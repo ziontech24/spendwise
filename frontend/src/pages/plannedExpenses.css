@@ -308,3 +308,100 @@
 .confirm-delete-button:hover {
   background: #b83232;
 }
+/* Add New Category Button */
+.add-category-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  padding: 10px 15px;
+  background: #e8f5ef;
+  color: #116b62;
+  border: 1px solid #cce5d9;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.add-category-button:hover {
+  background: #d8eee3;
+  border-color: #a9d5c1;
+}
+
+/* New Category Input Container */
+.new-category-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: #f5faf7;
+  border: 1px solid #dcece5;
+  border-radius: 12px;
+  max-width: 420px;
+}
+
+.new-category-form input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dce7e3;
+  border-radius: 8px;
+  outline: none;
+  font-size: 14px;
+  color: #263c38;
+  box-sizing: border-box;
+}
+
+.new-category-form input:focus {
+  border-color: #116b62;
+  box-shadow: 0 0 0 3px rgba(17, 107, 98, 0.1);
+}
+
+/* Category Form Buttons */
+.category-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.save-category-button {
+  background: #116b62;
+  color: white;
+  border: none;
+  padding: 10px 17px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-category-button:hover {
+  background: #0d554e;
+}
+
+.cancel-category-button {
+  background: #edf3f1;
+  color: #52645f;
+  border: none;
+  padding: 10px 17px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel-category-button:hover {
+  background: #dce7e3;
+}
+
+.save-category-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.new-category-form .form-error {
+  color: #d64545;
+  font-size: 13px;
+  margin: 0;
+}

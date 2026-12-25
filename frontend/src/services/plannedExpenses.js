@@ -32,3 +32,9 @@ export async function deletePlannedExpense(expenseId) {
     method: "DELETE",
   });
 }
+// Mark a planned expense as paid and create an actual expense
+export async function markPlannedExpensePaid(expenseId) {
+  return apiRequest(`/planned-expenses/${expenseId}/mark-paid`, {
+    method: "POST",
+  });
+}

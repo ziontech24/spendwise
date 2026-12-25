@@ -32,7 +32,7 @@ class PlannedExpenseUpdate(BaseModel):
     amount_minor: int = Field(gt=0)
     planned_date: date
     description: PlannedExpenseDescription | None = None
-    status: Literal["planned", "paid", "cancelled"]
+    status: Literal["planned", "cancelled"]
 
 
 # Schema for returning planned expense information

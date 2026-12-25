@@ -140,6 +140,7 @@ function SummaryCard({ item }) {
 }
 
 function Dashboard() {
+  const navigate = useNavigate();
   const today = new Date();
     // Store financial records retrieved from the backend
   const [incomeRecords, setIncomeRecords] = useState([]);
@@ -431,10 +432,17 @@ const upcomingExpenses = plannedExpenseRecords
               <p className="welcome-message">
                Let's make today a good day for your money.
               </p>
-              <button className="primary-button">
-                <Plus size={18} />
-                Add transaction
-              </button>
+              <button
+  className="primary-button"
+  onClick={() =>
+    navigate("/transactions", {
+      state: { openForm: true },
+    })
+  }
+>
+  <Plus size={18} />
+  Add transaction
+</button>
             </div>
 
             <div className="welcome-illustration">
