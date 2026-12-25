@@ -91,17 +91,18 @@ function SpendWiseMascot() {
       <ellipse cx="75" cy="88" rx="9" ry="5" fill="#F2A65A" opacity=".6" />
       <ellipse cx="142" cy="88" rx="9" ry="5" fill="#F2A65A" opacity=".6" />
 
-      {/* Waving arm */}
-      <path
-        d="M148 119 Q175 100 174 66"
-        stroke="#116B62"
-        strokeWidth="13"
-        fill="none"
-        strokeLinecap="round"
-      />
+      {/* Animated waving arm and hand */}
+<g className="mascot-waving-arm">
+  <path
+    d="M148 119 Q175 100 174 66"
+    stroke="#116B62"
+    strokeWidth="13"
+    fill="none"
+    strokeLinecap="round"
+  />
 
-      {/* Hand */}
-      <circle cx="175" cy="61" r="10" fill="#DDF3EC" />
+  <circle cx="175" cy="61" r="10" fill="#DDF3EC" />
+</g>
 
       {/* Feet */}
       <ellipse cx="87" cy="172" rx="18" ry="7" fill="#0B4943" />
@@ -299,6 +300,14 @@ const budgetUsedPercentage =
 
 // Prevent the progress bar from exceeding 100%
 const progressWidth = Math.min(budgetUsedPercentage, 100);
+// Determine the user's budget condition
+const budgetStatus = !hasActiveBudget
+  ? "no-budget"
+  : budgetUsedPercentage >= 100
+  ? "exceeded"
+  : budgetUsedPercentage >= 80
+  ? "warning"
+  : "good";
     // Financial summary cards using real backend data
   const financialData = [
     {
@@ -427,7 +436,9 @@ const upcomingExpenses = plannedExpenseRecords
                 })}
               </p>
 
-              <h1>{getGreeting()}, {username}!</h1>
+              <h1 className="welcome-title">
+  {getGreeting()}, {username}!
+</h1>
 
               <p className="welcome-message">
                Let's make today a good day for your money.
@@ -478,19 +489,28 @@ const upcomingExpenses = plannedExpenseRecords
           </section>
 
           {/* Budget guidance */}
-          <section className="guidance-section">
+          <section className={`guidance-section ${budgetStatus}`}>
             <div className="guidance-icon">
               <Sparkles size={24} />
             </div>
 
             <div className="guidance-content">
-              <h3>A little spending guidance</h3>
-
-              <p>
-  {hasActiveBudget
-    ? budgetRemainingMinor >= 0
-      ? `You have ${formatETB(budgetRemainingMinor)} remaining in your monthly budget. Keep an eye on your spending and remember to leave room for upcoming expenses.`
-      : `You have exceeded your monthly budget by ${formatETB(Math.abs(budgetRemainingMinor))}. Consider reviewing your spending.`
+              <h3>
+  {budgetStatus === "exceeded"
+    ? "⚠️ Budget limit reached!"
+    : budgetStatus === "warning"
+    ? "👀 Careful with your spending!"
+    : budgetStatus === "good"
+    ? "🌟 You're doing great!"
+    : "A little spending guidance"}
+</h3>
+<p>
+  {budgetStatus === "exceeded"
+    ? `Hello! You've used ${budgetUsedPercentage}% of your budget. You've exceeded your limit by ${formatETB(Math.abs(budgetRemainingMinor))}. Let's review your spending.`
+    : budgetStatus === "warning"
+    ? `Hello! You've used ${budgetUsedPercentage}% of your budget. You're getting close to your limit. Be careful with your spending!`
+    : budgetStatus === "good"
+    ? `Wonderful! You've used ${budgetUsedPercentage}% of your budget and still have ${formatETB(budgetRemainingMinor)} remaining. Keep it up!`
     : "You don't have an active budget for this month yet. Create a budget to start tracking your spending."}
 </p>
 

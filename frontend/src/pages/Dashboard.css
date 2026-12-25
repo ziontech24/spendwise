@@ -703,3 +703,109 @@
   color: #d65b45;
   white-space: nowrap;
 }
+/* WELCOME ANIMATIONS */
+
+/* Greeting entrance */
+.welcome-title {
+  animation: welcome-appear 0.9s ease-out both;
+}
+
+@keyframes welcome-appear {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mascot gentle floating */
+.mascot {
+  animation: mascot-float 3s ease-in-out infinite;
+}
+
+@keyframes mascot-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+/* Mascot waving */
+.mascot-waving-arm {
+  transform-box: view-box;
+  transform-origin: 150px 120px;
+  animation: mascot-wave 2s ease-in-out infinite;
+}
+
+@keyframes mascot-wave {
+  0%, 65%, 100% {
+    transform: rotate(0deg);
+  }
+
+  10%, 30%, 50% {
+    transform: rotate(-15deg);
+  }
+
+  20%, 40% {
+    transform: rotate(10deg);
+  }
+}
+/* SMART BUDGET GUIDANCE */
+
+/* Normal budget condition */
+.guidance-section.good {
+  border-left: 4px solid #116b62;
+}
+
+/* Approaching budget limit */
+.guidance-section.warning {
+  border-left: 4px solid #e9a23b;
+  background: #fffaf0;
+  animation: warning-pulse 2s ease-in-out infinite;
+}
+
+.guidance-section.warning .guidance-icon {
+  background: #fff0d5;
+  color: #d28a20;
+}
+
+/* Budget exceeded */
+.guidance-section.exceeded {
+  border-left: 4px solid #dc5b50;
+  background: #fff4f2;
+  animation: warning-pulse 1.5s ease-in-out infinite;
+}
+
+.guidance-section.exceeded .guidance-icon {
+  background: #ffe2de;
+  color: #dc5b50;
+}
+
+/* Gentle warning animation */
+@keyframes warning-pulse {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* Accessibility: respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .welcome-title,
+  .mascot,
+  .mascot-waving-arm,
+  .guidance-section.warning,
+  .guidance-section.exceeded {
+    animation: none;
+  }
+}
